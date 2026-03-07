@@ -96,7 +96,7 @@ class NurseController extends Controller
     public function triageIndex()
     {
         $user = Auth::user();
-        $encounters = Encounter::with(['patient', 'program', 'vitalSigns'])
+        $encounters = Encounter::with(['patient', 'vitalSigns'])
             ->where('facility_id', $user->facility_id)
             ->where('status', Encounter::STATUS_REGISTERED)
             ->whereDoesntHave('vitalSigns')
@@ -111,7 +111,7 @@ class NurseController extends Controller
      */
     public function triageCreate(Encounter $encounter)
     {
-        $encounter->load(['patient', 'program']);
+        $encounter->load(['patient']);
         return view('nurse.triage.create', compact('encounter'));
     }
 
@@ -176,7 +176,7 @@ class NurseController extends Controller
      */
     public function triageShow(Encounter $encounter)
     {
-        $encounter->load(['patient', 'vitalSigns.takenBy', 'program']);
+        $encounter->load(['patient', 'vitalSigns.takenBy']);
         return view('nurse.triage.show', compact('encounter'));
     }
 
@@ -186,7 +186,7 @@ class NurseController extends Controller
     public function triageHistory(Request $request)
     {
         $user = Auth::user();
-        $query = VitalSign::with(['encounter.patient', 'encounter.program', 'takenBy'])
+        $query = VitalSign::with(['encounter.patient', 'takenBy'])
             ->whereHas('encounter', function($q) use ($user) {
                 $q->where('facility_id', $user->facility_id);
             });
@@ -219,7 +219,7 @@ class NurseController extends Controller
      */
     public function triageEdit(Encounter $encounter)
     {
-        $encounter->load(['patient', 'vitalSigns', 'program']);
+        $encounter->load(['patient', 'vitalSigns']);
         $vitalSign = $encounter->vitalSigns->first();
         
         if (!$vitalSign) {

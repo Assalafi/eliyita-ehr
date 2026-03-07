@@ -63,10 +63,6 @@
                         <span class="text-muted">Phone</span>
                         <span class="fw-medium">{{ $beneficiary->phone_no ?? 'N/A' }}</span>
                     </li>
-                    <li class="d-flex justify-content-between py-2 border-bottom">
-                        <span class="text-muted">Program</span>
-                        <span class="fw-medium">{{ $beneficiary->program->name ?? 'N/A' }}</span>
-                    </li>
                     <li class="d-flex justify-content-between py-2">
                         <span class="text-muted">Status</span>
                         @if($beneficiary->status === 'Active')

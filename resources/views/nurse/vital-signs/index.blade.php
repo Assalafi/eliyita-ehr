@@ -47,7 +47,6 @@
                         <th>Patient</th>
                         <th>File No.</th>
                         <th>Nature of Visit</th>
-                        <th>Program</th>
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
@@ -72,7 +71,6 @@
                         </td>
                         <td><span class="badge bg-light text-dark">{{ $encounter->patient->file_number ?? 'N/A' }}</span></td>
                         <td>{{ $encounter->nature_of_visit }}</td>
-                        <td>{{ $encounter->program->name ?? 'N/A' }}</td>
                         <td class="text-center">
                             <a href="{{ route('nurse.vital-signs.create', $encounter) }}" class="btn btn-sm btn-info">
                                 <span class="material-symbols-outlined align-middle">add</span>

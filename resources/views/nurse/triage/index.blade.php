@@ -37,7 +37,6 @@
                         <th>Queue #</th>
                         <th>Patient</th>
                         <th>File No.</th>
-                        <th>Program</th>
                         <th>Check-in Time</th>
                         <th>Wait Time</th>
                         <th class="text-center">Action</th>
@@ -63,7 +62,6 @@
                             </div>
                         </td>
                         <td><span class="badge bg-light text-dark">{{ $encounter->patient->file_number ?? 'N/A' }}</span></td>
-                        <td>{{ $encounter->program->name ?? 'N/A' }}</td>
                         <td>{{ $encounter->created_at->format('H:i') }}</td>
                         <td>
                             @php

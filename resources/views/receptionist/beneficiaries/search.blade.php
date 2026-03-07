@@ -69,7 +69,6 @@
                         <th>File No.</th>
                         <th>NIN</th>
                         <th>Phone</th>
-                        <th>Program</th>
                         <th>Status</th>
                         <th class="text-center">Actions</th>
                     </tr>
@@ -95,7 +94,6 @@
                         <td><span class="badge bg-light text-dark fw-medium">{{ $beneficiary->boschma_no ?? $beneficiary->file_number ?? 'N/A' }}</span></td>
                         <td>{{ $beneficiary->nin ?? 'N/A' }}</td>
                         <td>{{ $beneficiary->phone ?? 'N/A' }}</td>
-                        <td>{{ $beneficiary->program->name ?? 'N/A' }}</td>
                         <td>
                             @if($beneficiary->status === 'Active')
                                 <span class="badge bg-success">Active</span>

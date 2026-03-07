@@ -371,7 +371,7 @@
         <div class="fw-semibold">{{ $enc->visit_date?->format('d M Y') ?? 'N/A' }}
           <span class="badge bg-{{ $sc[$enc->status]??'secondary' }} bg-opacity-10 text-{{ $sc[$enc->status]??'secondary' }} ms-1">{{ $enc->status }}</span>
         </div>
-        <div class="text-muted small">{{ $enc->nature_of_visit ?? 'Visit' }} &bull; {{ $enc->program?->name ?? 'N/A' }}</div>
+        <div class="text-muted small">{{ $enc->nature_of_visit ?? 'Visit' }}</div>
         @if($enc->consultations->isNotEmpty())
         <div class="small text-muted mt-1">
           <span class="me-2"><span class="material-symbols-outlined align-middle" style="font-size:12px">stethoscope</span> {{ $enc->consultations->count() }} consultation(s)</span>

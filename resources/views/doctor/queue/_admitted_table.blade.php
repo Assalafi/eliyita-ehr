@@ -5,7 +5,6 @@
       <tr>
         <th>Patient</th>
         <th>ID</th>
-        <th>Program</th>
         <th>Ward/Bed</th>
         <th>Admission Type</th>
         <th>Admitted By</th>
@@ -37,9 +36,6 @@
           </td>
           <td>
             <span class="badge bg-light text-dark">{{ $patient->file_number }}</span>
-          </td>
-          <td>
-            <span class="badge bg-light text-dark">{{ $enc->program->name ?? '-' }}</span>
           </td>
           <td>
             @if($admission)

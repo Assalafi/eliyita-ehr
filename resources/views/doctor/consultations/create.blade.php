@@ -35,10 +35,6 @@
                         <span class="text-muted">Nature</span>
                         <strong>{{ $encounter->nature_of_visit }}</strong>
                     </li>
-                    <li class="list-group-item d-flex justify-content-between px-0 py-2">
-                        <span class="text-muted">Program</span>
-                        <strong>{{ $encounter->program?->name ?? 'N/A' }}</strong>
-                    </li>
                 </ul>
             </div>
         </div>

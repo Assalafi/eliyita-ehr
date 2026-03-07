@@ -82,7 +82,6 @@
             </div>
           </div>
           <div class="info-row"><span class="info-label">Age/Gender</span><span class="info-value">{{ $order->encounter->patient->age }}y, {{ $order->encounter->patient->gender }}</span></div>
-          <div class="info-row"><span class="info-label">Program</span><span class="info-value">{{ $order->encounter->program->name ?? 'N/A' }}</span></div>
           <div class="info-row"><span class="info-label">Order No.</span><span class="doc-badge doc-badge-blue">{{ $order->order_number }}</span></div>
           <div class="info-row"><span class="info-label">Ordered By</span><span class="info-value">{{ $order->orderedBy?->name ?? 'N/A' }}</span></div>
           <div class="info-row"><span class="info-label">Date</span><span class="info-value">{{ $order->created_at->format('d M Y H:i') }}</span></div>

@@ -9,7 +9,7 @@ class BeneficiaryController extends Controller
 {
     public function index()
     {
-        $beneficiaries = Beneficiary::with(['facility', 'program'])
+        $beneficiaries = Beneficiary::with(['facility'])
             ->latest()
             ->paginate(20);
         return view('admin.beneficiaries.index', compact('beneficiaries'));
@@ -29,7 +29,7 @@ class BeneficiaryController extends Controller
             'date_of_birth' => 'required|date',
             'phone' => 'required|string',
             'facility_id' => 'required|exists:facilities,id',
-            'program_id' => 'required|exists:programs,id'
+            'program_id' => 'nullable|exists:programs,id'
         ]);
 
         Beneficiary::create($request->all());
@@ -40,7 +40,7 @@ class BeneficiaryController extends Controller
 
     public function show(Beneficiary $beneficiary)
     {
-        $beneficiary->load(['facility', 'program', 'spouse', 'children']);
+        $beneficiary->load(['facility', 'spouse', 'children']);
         return view('admin.beneficiaries.show', compact('beneficiary'));
     }
 

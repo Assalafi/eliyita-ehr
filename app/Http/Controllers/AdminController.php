@@ -28,7 +28,7 @@ class AdminController extends Controller
         $totalBeneficiaries = Beneficiary::where('facility_id', $facilityId)->count();
         $totalStaff = User::where('facility_id', $facilityId)->count();
         
-        $recentEncounters = Encounter::with(['patient', 'program'])
+        $recentEncounters = Encounter::with(['patient'])
             ->where('facility_id', $facilityId)
             ->latest()
             ->take(10)

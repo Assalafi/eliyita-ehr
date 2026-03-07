@@ -95,7 +95,6 @@ $badge=$sc[$item->status]??'gray';
         <div class="lab-card-body">
             <div class="info-row"><span class="info-label">Visit</span><span class="info-value">{{ $enc->visit_date?->format('d M Y') }}</span></div>
             <div class="info-row"><span class="info-label">Status</span><span class="info-value"><span class="lab-badge lab-badge-gray">{{ $enc->status }}</span></span></div>
-            <div class="info-row"><span class="info-label">Program</span><span class="info-value">{{ $enc->program?->name??'—' }}</span></div>
             @if($enc->consultations->isNotEmpty())
             <div class="info-row"><span class="info-label">Doctor</span><span class="info-value">{{ $enc->consultations->first()?->doctor?->name??'—' }}</span></div>
             @if($enc->consultations->first()?->diagnoses->isNotEmpty())

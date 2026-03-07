@@ -19,7 +19,7 @@ class ReportController extends Controller
     public function encounters(Request $request)
     {
         $user = Auth::user();
-        $query = Encounter::with(['patient', 'program', 'facility'])
+        $query = Encounter::with(['patient', 'facility'])
             ->where('facility_id', $user->facility_id);
 
         if ($request->filled('from_date')) {

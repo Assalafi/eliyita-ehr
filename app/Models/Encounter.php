@@ -12,7 +12,6 @@ class Encounter extends Model
     protected $fillable = [
         'patient_id',
         'facility_id',
-        'program_id',
         'visit_date',
         'nature_of_visit',
         'mode_of_entry',
@@ -52,11 +51,6 @@ class Encounter extends Model
     public function facility()
     {
         return $this->belongsTo(Facility::class);
-    }
-
-    public function program()
-    {
-        return $this->belongsTo(Program::class);
     }
 
     public function officerInCharge()

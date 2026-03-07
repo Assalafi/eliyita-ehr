@@ -50,10 +50,6 @@
                         <strong>{{ $encounter->nature_of_visit }}</strong>
                     </li>
                     <li class="list-group-item d-flex justify-content-between px-0">
-                        <span class="text-muted">Program</span>
-                        <strong>{{ $encounter->program?->name ?? 'N/A' }}</strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0">
                         <span class="text-muted">Check-in Time</span>
                         <strong>{{ $encounter->visit_date->format('H:i') }}</strong>
                     </li>

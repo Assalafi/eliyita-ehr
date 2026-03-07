@@ -5,7 +5,6 @@
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0;width:50px">Queue</th>
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0;width:80px">Priority</th>
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0">Patient</th>
-        <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0">Program</th>
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0">Complaint</th>
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0">Vitals</th>
         <th style="background:#f8fafc;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0">Wait</th>
@@ -49,9 +48,6 @@
               <div style="font-size:10px;color:#94a3b8">{{ $encounter->patient->gender ?? '' }} | {{ $encounter->patient->date_of_birth ? $encounter->patient->date_of_birth->age . ' yrs' : '' }}</div>
             </div>
           </div>
-        </td>
-        <td style="padding:12px 14px;vertical-align:middle">
-          <span style="display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;background:#f1f5f9;color:#475569">{{ $encounter->program->name ?? 'N/A' }}</span>
         </td>
         <td style="padding:12px 14px;vertical-align:middle;font-size:12px;color:#475569;max-width:160px">{{ Str::limit($encounter->reason_for_visit, 50) }}</td>
         <td style="padding:12px 14px;vertical-align:middle">

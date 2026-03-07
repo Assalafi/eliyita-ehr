@@ -63,10 +63,6 @@
                         <span class="text-muted">Age</span>
                         <span class="fw-medium">{{ $encounter->patient->date_of_birth ? $encounter->patient->date_of_birth->age . ' years' : 'N/A' }}</span>
                     </li>
-                    <li class="d-flex justify-content-between py-2">
-                        <span class="text-muted">Program</span>
-                        <span class="fw-medium">{{ $encounter->program->name ?? 'N/A' }}</span>
-                    </li>
                 </ul>
             </div>
         </div>

@@ -129,7 +129,6 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Patient</th>
-                                <th>Program</th>
                                 <th>Status</th>
                                 <th>Time</th>
                             </tr>
@@ -138,7 +137,6 @@
                             @forelse($recentEncounters ?? [] as $encounter)
                             <tr>
                                 <td>{{ $encounter->patient->fullname ?? 'N/A' }}</td>
-                                <td>{{ $encounter->program->name ?? 'N/A' }}</td>
                                 <td>
                                     <span class="badge bg-{{ $encounter->status === 'completed' ? 'success' : 'warning' }}">
                                         {{ ucfirst($encounter->status) }}

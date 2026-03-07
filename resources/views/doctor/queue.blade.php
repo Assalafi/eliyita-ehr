@@ -95,8 +95,7 @@
       <input type="text" class="tab-search-input" data-filter="search" placeholder="Search patient name or ID...">
     </div>
     <select class="tab-filter" data-filter="priority"><option value="">All Priorities</option><option value="Red">Critical</option><option value="Yellow">Urgent</option><option value="Green">Normal</option></select>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="triaged"></span>
   </div>
 
@@ -106,8 +105,7 @@
       <span class="material-symbols-outlined">search</span>
       <input type="text" class="tab-search-input" data-filter="search" placeholder="Search patient, ID, or doctor...">
     </div>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="inConsultation"></span>
   </div>
 
@@ -117,8 +115,7 @@
       <span class="material-symbols-outlined">search</span>
       <input type="text" class="tab-search-input" data-filter="search" placeholder="Search patient, ID, or order...">
     </div>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="awaitingLab"></span>
   </div>
 
@@ -128,8 +125,7 @@
       <span class="material-symbols-outlined">search</span>
       <input type="text" class="tab-search-input" data-filter="search" placeholder="Search patient, ID, or drug...">
     </div>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="awaitingPharmacy"></span>
   </div>
 
@@ -140,8 +136,7 @@
       <input type="text" class="tab-search-input" data-filter="search" placeholder="Search patient, ID, or ward...">
     </div>
     <select class="tab-filter" data-filter="ward"><option value="">All Wards</option>@foreach($wards as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="admitted"></span>
   </div>
 
@@ -154,8 +149,7 @@
     <label style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px">From <input type="date" class="tab-filter" data-filter="date_from" value="{{ date('Y-m-d') }}"></label>
     <label style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px">To <input type="date" class="tab-filter" data-filter="date_to" value="{{ date('Y-m-d') }}"></label>
     <select class="tab-filter" data-filter="doctor"><option value="">All Doctors</option>@foreach($doctors as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="program"><option value="">All Programs</option>@foreach($programs as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-    <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
+        <select class="tab-filter" data-filter="per_page"><option value="15">15 / page</option><option value="25">25</option><option value="50">50</option></select>
     <span class="tab-info" data-info="completedToday"></span>
   </div>
 

@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Models\Encounter;
 use App\Models\Patient;
-use App\Models\Program;
 use App\Models\EncounterAction;
 use App\Enums\ActionType;
 use App\Enums\EncounterStatus;
@@ -71,14 +70,14 @@ class ReceptionistController extends Controller
         $totalPatients = Patient::where('facility_id', $facilityId)->count();
             
         // Recent encounters (last 10)
-        $recentEncounters = Encounter::with(['patient', 'program'])
+        $recentEncounters = Encounter::with(['patient'])
             ->where('facility_id', $facilityId)
             ->latest()
             ->take(10)
             ->get();
         
         // Today's encounter queue
-        $encounterQueue = Encounter::with(['patient', 'program'])
+        $encounterQueue = Encounter::with(['patient'])
             ->where('facility_id', $facilityId)
             ->whereDate('created_at', $today)
             ->orderBy('created_at', 'desc')
@@ -291,7 +290,7 @@ class ReceptionistController extends Controller
 
         // Get recent encounters
         $recentEncounters = Encounter::where('patient_id', $patient->id)
-            ->with(['facility', 'program'])
+            ->with(['facility'])
             ->latest()
             ->take(5)
             ->get();
@@ -299,13 +298,11 @@ class ReceptionistController extends Controller
         // Check for ongoing encounter
         $ongoingEncounter = Encounter::where('patient_id', $patient->id)
             ->whereNotIn('status', [Encounter::STATUS_COMPLETED, Encounter::STATUS_CANCELLED])
-            ->with(['facility', 'program'])
+            ->with(['facility'])
             ->latest()
             ->first();
         
-        $programs = Program::all();
-        
-        return view('receptionist.patients.show', compact('patient', 'recentEncounters', 'ongoingEncounter', 'programs'));
+        return view('receptionist.patients.show', compact('patient', 'recentEncounters', 'ongoingEncounter'));
     }
 
     /**
@@ -332,7 +329,6 @@ class ReceptionistController extends Controller
             $encounter = Encounter::create([
                 'patient_id' => $patient->id,
                 'facility_id' => $facilityId,
-                'program_id' => $request->program_id,
                 'nature_of_visit' => $request->nature_of_visit,
                 'mode_of_entry' => $request->mode_of_entry ?? 'Walk-in',
                 'reason_for_visit' => $request->chief_complaint,
@@ -370,7 +366,7 @@ class ReceptionistController extends Controller
         $date = $request->get('date', today()->format('Y-m-d'));
         $status = $request->get('status');
         
-        $query = Encounter::with(['patient', 'program', 'officerInCharge'])
+        $query = Encounter::with(['patient', 'officerInCharge'])
             ->where('facility_id', $facilityId)
             ->whereDate('created_at', $date);
         
@@ -406,7 +402,6 @@ class ReceptionistController extends Controller
         
         $encounter->load([
             'patient',
-            'program',
             'facility',
             'officerInCharge',
             'vitalSigns',
@@ -457,7 +452,7 @@ class ReceptionistController extends Controller
         $dateFrom = $request->get('date_from');
         $dateTo = $request->get('date_to');
         
-        $query = Encounter::with(['patient', 'program'])
+        $query = Encounter::with(['patient'])
             ->where('facility_id', $facilityId);
         
         if ($search) {
@@ -487,7 +482,7 @@ class ReceptionistController extends Controller
         $facilityId = $this->getFacilityId();
         $status = $request->get('status', 'pending');
         
-        $query = Encounter::with(['patient', 'program'])
+        $query = Encounter::with(['patient'])
             ->where('facility_id', $facilityId)
             ->where('mode_of_entry', 'Referral');
         

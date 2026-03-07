@@ -55,10 +55,6 @@
                         <span class="text-muted">Nature of Visit</span>
                         <span class="fw-medium">{{ $encounter->nature_of_visit }}</span>
                     </li>
-                    <li class="d-flex justify-content-between py-2">
-                        <span class="text-muted">Program</span>
-                        <span class="fw-medium">{{ $encounter->program->name ?? 'N/A' }}</span>
-                    </li>
                 </ul>
             </div>
         </div>

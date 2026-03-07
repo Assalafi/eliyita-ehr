@@ -81,21 +81,6 @@
                     
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Program <span class="text-danger">*</span></label>
-                            <select name="program_id" class="form-select @error('program_id') is-invalid @enderror" required>
-                                <option value="">Select Program</option>
-                                @foreach($programs ?? [] as $program)
-                                    <option value="{{ $program->id }}" {{ old('program_id') == $program->id ? 'selected' : '' }}>
-                                        {{ $program->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('program_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        <div class="col-md-6">
                             <label class="form-label">Nature of Visit <span class="text-danger">*</span></label>
                             <select name="nature_of_visit" class="form-select @error('nature_of_visit') is-invalid @enderror" required>
                                 <option value="">Select Nature</option>
@@ -154,7 +139,6 @@
                         <thead class="table-light">
                             <tr>
                                 <th>Date</th>
-                                <th>Program</th>
                                 <th>Nature</th>
                                 <th>Status</th>
                             </tr>
@@ -163,7 +147,6 @@
                             @foreach($recentEncounters as $encounter)
                             <tr>
                                 <td>{{ $encounter->visit_date->format('d M Y H:i') }}</td>
-                                <td>{{ $encounter->program?->name ?? 'N/A' }}</td>
                                 <td>{{ $encounter->nature_of_visit }}</td>
                                 <td>
                                     <span class="badge bg-{{ $encounter->status == 'Completed' ? 'success' : 'warning' }}">

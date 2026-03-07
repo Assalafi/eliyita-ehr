@@ -232,19 +232,6 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-medium">Program</label>
-                            <select name="program_id" class="form-select @error('program_id') is-invalid @enderror">
-                                <option value="">Select program (optional)...</option>
-                                @foreach($programs ?? [] as $program)
-                                    <option value="{{ $program->id }}" {{ old('program_id') == $program->id ? 'selected' : '' }}>{{ $program->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('program_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
                         <div class="col-12">
                             <label class="form-label fw-medium">Chief Complaint</label>
                             <textarea name="chief_complaint" class="form-control @error('chief_complaint') is-invalid @enderror" 

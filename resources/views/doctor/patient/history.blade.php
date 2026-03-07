@@ -73,15 +73,6 @@
         </div>
       </div>
 
-      @if($patient->programs->isNotEmpty())
-      <div class="doc-card">
-        <div class="doc-card-header"><span class="material-symbols-outlined" style="font-size:16px;color:var(--doc-primary)">badge</span> Programs</div>
-        <div style="padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px">
-          @foreach($patient->programs as $program)
-          <span class="doc-badge doc-badge-blue">{{ $program->name }}</span>
-          @endforeach
-        </div>
-      </div>
       @endif
     </div>
   </div>
@@ -98,7 +89,7 @@
               @php $sc = match($encounter->status) { 'Completed' => 'green', 'In Progress' => 'amber', default => 'gray' }; @endphp
               <span class="doc-badge doc-badge-{{ $sc }}" style="margin-right:8px">{{ $encounter->status }}</span>
               <strong style="font-size:14px;color:#1e293b">{{ $encounter->visit_date?->format('d M Y') }}</strong>
-              <div style="font-size:12px;color:#94a3b8;margin-top:2px">{{ $encounter->nature_of_visit }} | {{ $encounter->program->name ?? 'N/A' }}</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:2px">{{ $encounter->nature_of_visit }}</div>
             </div>
             <span style="font-size:11px;color:#94a3b8">{{ $encounter->created_at->diffForHumans() }}</span>
           </div>

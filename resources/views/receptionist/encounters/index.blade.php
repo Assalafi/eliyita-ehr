@@ -62,7 +62,6 @@
                         <th>Time</th>
                         <th>Patient</th>
                         <th>File No.</th>
-                        <th>Program</th>
                         <th>Nature of Visit</th>
                         <th>Status</th>
                         <th class="text-center">Actions</th>
@@ -88,7 +87,6 @@
                             </div>
                         </td>
                         <td><span class="badge bg-light text-dark">{{ $encounter->patient->file_number ?? 'N/A' }}</span></td>
-                        <td>{{ $encounter->program->name ?? 'N/A' }}</td>
                         <td>{{ $encounter->nature_of_visit }}</td>
                         <td>
                             @php

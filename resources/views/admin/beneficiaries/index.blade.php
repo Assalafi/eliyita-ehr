@@ -72,14 +72,6 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="program" class="form-select">
-                    <option value="">All Programs</option>
-                    @foreach($programs ?? [] as $program)
-                    <option value="{{ $program->id }}" {{ request('program') == $program->id ? 'selected' : '' }}>{{ $program->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-2">
                 <button type="submit" class="btn btn-outline-primary w-100">Search</button>
             </div>
         </form>

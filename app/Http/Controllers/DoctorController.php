@@ -74,7 +74,7 @@ class DoctorController extends Controller
             ->count();
 
         // Patient queue - sorted by priority (Red first, then Yellow, then Green)
-        $patientQueue = Encounter::with(['patient', 'vitalSigns', 'program'])
+        $patientQueue = Encounter::with(['patient', 'vitalSigns'])
             ->where('facility_id', $facilityId)
             ->where('status', Encounter::STATUS_TRIAGED)
             ->whereDoesntHave('consultations')
@@ -147,13 +147,12 @@ class DoctorController extends Controller
             'completedToday'   => (clone $base)->whereHas('consultations', fn($q) => $q->where('status', ClinicalConsultation::STATUS_COMPLETED)->whereDate('updated_at', today()))->count(),
         ];
 
-        $programs = \App\Models\Program::orderBy('name')->pluck('name', 'id');
         $doctors  = \App\Models\User::where('facility_id', $facilityId)
             ->whereHas('roles', fn($q) => $q->where('name', 'Doctor'))
             ->orderBy('name')->pluck('name', 'id');
         $wards    = \App\Models\Ward::where('facility_id', $facilityId)->orderBy('name')->pluck('name', 'id');
 
-        return view('doctor.queue', compact('counts', 'programs', 'doctors', 'wards'));
+        return view('doctor.queue', compact('counts', 'doctors', 'wards'));
     }
     /**
      * AJAX - returns paginated, filtered HTML for one queue tab.
@@ -165,7 +164,7 @@ class DoctorController extends Controller
         $tab = $request->get('tab', 'triaged');
         $perPage = min(max((int) $request->get('per_page', 15), 1), 100);
         $search = trim($request->get('search', ''));
-        $query = Encounter::with(['patient', 'vitalSigns', 'program', 'consultations', 'admission.ward', 'admission.bed'])->where('facility_id', $facilityId);
+        $query = Encounter::with(['patient', 'vitalSigns', 'consultations', 'admission.ward', 'admission.bed'])->where('facility_id', $facilityId);
         if ($search) {
             $query->whereHas('patient', fn($q) => $q->search($search));
         }
@@ -173,27 +172,22 @@ class DoctorController extends Controller
             case 'triaged':
                 $query->whereIn('status', [Encounter::STATUS_TRIAGED, Encounter::STATUS_REGISTERED, Encounter::STATUS_WAITING])->whereDoesntHave('consultations')->whereHas('vitalSigns');
                 if ($request->filled('priority')) $query->whereHas('vitalSigns', fn($q) => $q->where('overall_priority', $request->priority));
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 $query->orderByRaw("(SELECT CASE WHEN LOWER(overall_priority) IN ('red','critical','high') THEN 1 WHEN LOWER(overall_priority) IN ('yellow','urgent','orange') THEN 2 ELSE 3 END FROM vital_signs WHERE encounter_id = encounters.id ORDER BY created_at DESC LIMIT 1)")->orderBy('created_at');
                 $partial = 'doctor.queue._triaged_table'; break;
             case 'inConsultation':
                 $query->whereHas('consultations', fn($q) => $q->whereNotIn('status', [ClinicalConsultation::STATUS_COMPLETED]));
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 $query->orderByDesc('updated_at');
                 $partial = 'doctor.queue._consultation_table'; break;
             case 'awaitingLab':
                 $query->whereHas('serviceOrders', fn($q) => $q->where('status', 'pending'));
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 $query->orderByDesc('updated_at');
                 $partial = 'doctor.queue._lab_table'; break;
             case 'awaitingPharmacy':
                 $query->whereHas('consultations.prescriptions', fn($q) => $q->whereIn('status', [Prescription::STATUS_PENDING, Prescription::STATUS_PARTIAL]));
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 $query->orderByDesc('updated_at');
                 $partial = 'doctor.queue._pharmacy_table'; break;
             case 'admitted':
                 $query->where('status', Encounter::STATUS_ADMITTED);
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 if ($request->filled('ward')) $query->whereHas('admission', fn($q) => $q->where('ward_id', $request->ward));
                 $query->orderByDesc('updated_at');
                 $partial = 'doctor.queue._admitted_table'; break;
@@ -204,7 +198,6 @@ class DoctorController extends Controller
                     $q->where('status', ClinicalConsultation::STATUS_COMPLETED)->whereDate('updated_at', '>=', $dateFrom)->whereDate('updated_at', '<=', $dateTo);
                 });
                 if ($request->filled('doctor')) $query->whereHas('consultations', fn($q) => $q->where('doctor_id', $request->doctor));
-                if ($request->filled('program')) $query->where('program_id', $request->program);
                 $query->orderByDesc('updated_at');
                 $partial = 'doctor.queue._completed_table'; break;
             default:
@@ -224,7 +217,7 @@ class DoctorController extends Controller
      */
     public function startConsultation(Request $request, Encounter $encounter, $step = null)
     {
-        $encounter->load(['patient', 'vitalSigns.takenBy', 'program', 'consultations.diagnoses', 'consultations.procedures', 'consultations.prescriptions.items.drug']);
+        $encounter->load(['patient', 'vitalSigns.takenBy', 'consultations.diagnoses', 'consultations.procedures', 'consultations.prescriptions.items.drug']);
         
         // Allow editing if consultation is still in-progress, active, draft, or pending; only redirect when completed
         $existingConsultation = $encounter->consultations->first();
@@ -1120,7 +1113,6 @@ class DoctorController extends Controller
         $consultation->load([
             'encounter.patient',
             'encounter.vitalSigns',
-            'encounter.program',
             'doctor',
             'diagnoses.icdCode',
             'prescriptions.items.drug',
@@ -1365,7 +1357,6 @@ class DoctorController extends Controller
             'consultations.prescriptions.items.drug',
             'consultations.investigations',
             'vitalSigns',
-            'program',
             'serviceOrders.items.serviceItem.serviceType',
             'serviceOrders.items.latestResult.reportedBy',
         ])
@@ -1427,7 +1418,6 @@ class DoctorController extends Controller
             'consultations.prescriptions.items.drug',
             'consultations.doctor',
             'vitalSigns',
-            'program'
         ])
         ->where('patient_id', $patientId)
         ->latest()
