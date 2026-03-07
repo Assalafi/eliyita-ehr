@@ -49,11 +49,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [ReceptionistController::class, 'index'])->name('index');
         Route::get('/dashboard', [ReceptionistController::class, 'dashboard'])->name('dashboard');
         
-        // Patient Search, Register & Check-in
+        // Patient Management & Search (literal routes first, then wildcard)
+        Route::get('/patients', [ReceptionistController::class, 'patients'])->name('patients.index');
         Route::get('/patients/search', [ReceptionistController::class, 'searchPatient'])->name('patients.search');
         Route::get('/patients/register', [ReceptionistController::class, 'registerForm'])->name('patients.register');
         Route::post('/patients/register', [ReceptionistController::class, 'register'])->name('patients.store');
         Route::get('/patients/{patient}', [ReceptionistController::class, 'showPatient'])->name('patients.show');
+        Route::get('/patients/{patient}/edit', [ReceptionistController::class, 'editPatient'])->name('patients.edit');
+        Route::put('/patients/{patient}', [ReceptionistController::class, 'updatePatient'])->name('patients.update');
         Route::post('/patients/{patient}/checkin', [ReceptionistController::class, 'checkIn'])->name('patients.checkin');
         
         // Encounters

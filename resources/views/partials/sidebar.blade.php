@@ -28,6 +28,13 @@
             @auth
                 @if (auth()->user()->isReceptionist() || auth()->user()->isAdmin())
                     <li class="menu-item">
+                        <a href="{{ route('receptionist.patients.index') }}"
+                            class="menu-link {{ Request::is('receptionist/patients') ? 'active' : '' }}">
+                            <span class="material-symbols-outlined menu-icon">group</span>
+                            <span class="title">Patient Records</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
                         <a href="{{ route('receptionist.patients.search') }}"
                             class="menu-link {{ Request::is('receptionist/patients/search*') ? 'active' : '' }}">
                             <span class="material-symbols-outlined menu-icon">person_search</span>
@@ -194,10 +201,10 @@
                         </a>
                     </li>
                     <li class="menu-item">
-                        <a href="{{ route('admin.beneficiaries.index') }}"
-                            class="menu-link {{ Request::is('admin/beneficiaries*') ? 'active' : '' }}">
+                        <a href="{{ route('receptionist.patients.index') }}"
+                            class="menu-link {{ Request::is('receptionist/patients') ? 'active' : '' }}">
                             <span class="material-symbols-outlined menu-icon">people</span>
-                            <span class="title">Beneficiaries</span>
+                            <span class="title">All Patients</span>
                         </a>
                     </li>
                     <li class="menu-item">

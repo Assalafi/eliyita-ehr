@@ -99,6 +99,102 @@ class ReceptionistController extends Controller
     }
 
     /**
+     * List all patients for this facility
+     */
+    public function patients(Request $request)
+    {
+        $facilityId = $this->getFacilityId();
+        $search = $request->get('search');
+        $gender = $request->get('gender');
+        $sortBy = $request->get('sort', 'created_at');
+        $sortDir = $request->get('dir', 'desc');
+
+        $query = Patient::where('facility_id', $facilityId);
+
+        if ($search) {
+            $query->search($search);
+        }
+
+        if ($gender) {
+            $query->where('gender', $gender);
+        }
+
+        $allowedSorts = ['fullname', 'file_number', 'created_at', 'date_of_birth', 'gender'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'created_at';
+        }
+
+        $patients = $query->withCount('encounters')
+            ->orderBy($sortBy, $sortDir)
+            ->paginate(20)
+            ->appends($request->query());
+
+        $totalPatients = Patient::where('facility_id', $facilityId)->count();
+
+        return view('receptionist.patients.index', compact('patients', 'search', 'gender', 'sortBy', 'sortDir', 'totalPatients'));
+    }
+
+    /**
+     * Show patient edit form
+     */
+    public function editPatient(Patient $patient)
+    {
+        $facilityId = $this->getFacilityId();
+
+        if ($patient->facility_id && $patient->facility_id != $facilityId) {
+            abort(403, 'This patient does not belong to your facility.');
+        }
+
+        return view('receptionist.patients.edit', compact('patient'));
+    }
+
+    /**
+     * Update patient record
+     */
+    public function updatePatient(Request $request, Patient $patient)
+    {
+        $facilityId = $this->getFacilityId();
+
+        if ($patient->facility_id && $patient->facility_id != $facilityId) {
+            abort(403, 'This patient does not belong to your facility.');
+        }
+
+        $request->validate([
+            'fullname'       => 'required|string|max:255',
+            'date_of_birth'  => 'required|date|before:today',
+            'gender'         => 'required|in:Male,Female',
+            'phone'          => 'nullable|string|max:20',
+            'email'          => 'nullable|email|max:255',
+            'address'        => 'nullable|string|max:500',
+            'city'           => 'nullable|string|max:100',
+            'state'          => 'nullable|string|max:100',
+            'nin'            => 'nullable|string|max:20',
+            'photo'          => 'nullable|image|max:2048',
+            'blood_group'    => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
+            'marital_status' => 'nullable|in:Single,Married,Divorced,Widowed',
+            'emergency_contact_name'  => 'nullable|string|max:255',
+            'emergency_contact_phone' => 'nullable|string|max:20',
+            'occupation'     => 'nullable|string|max:255',
+        ]);
+
+        $data = $request->only([
+            'fullname', 'date_of_birth', 'gender', 'phone', 'email',
+            'address', 'city', 'state', 'nin', 'blood_group',
+            'marital_status', 'emergency_contact_name', 'emergency_contact_phone',
+            'occupation',
+        ]);
+
+        if ($request->hasFile('photo')) {
+            $data['photo'] = $request->file('photo')->store('patients/photos', 'public');
+        }
+
+        $patient->update($data);
+
+        return redirect()->route('receptionist.patients.show', $patient)
+            ->with('success', 'Patient record updated successfully.');
+    }
+
+    /**
      * Search for patients belonging to this facility
      */
     public function searchPatient(Request $request)
