@@ -1447,41 +1447,41 @@ class DoctorController extends Controller
         $facilityId = $user->facility_id;
         $startDate = $request->get('start_date', today()->startOfMonth()->format('Y-m-d'));
         $endDate = $request->get('end_date', today()->format('Y-m-d'));
+        $dateFrom = $startDate . ' 00:00:00';
+        $dateTo = $endDate . ' 23:59:59';
 
         // Total consultations
         $totalConsultations = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
                 $q->where('facility_id', $facilityId);
             })
-            ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+            ->whereBetween('clinical_consultations.created_at', [$dateFrom, $dateTo])
             ->count();
 
         // By outcome
-        $outcomeStats = Encounter::where('facility_id', $facilityId)
+        $byOutcome = Encounter::where('facility_id', $facilityId)
             ->whereHas('consultations')
-            ->whereBetween('updated_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+            ->whereBetween('encounters.updated_at', [$dateFrom, $dateTo])
             ->whereNotNull('outcome')
             ->selectRaw('outcome, count(*) as count')
             ->groupBy('outcome')
             ->pluck('count', 'outcome')
             ->toArray();
 
-        // By doctor
+        // By doctor (using join — prefix created_at to avoid ambiguity)
         $byDoctor = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
                 $q->where('facility_id', $facilityId);
             })
-            ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
-            ->selectRaw('doctor_id, count(*) as count')
-            ->groupBy('doctor_id')
-            ->with('doctor')
-            ->get()
-            ->mapWithKeys(fn($item) => [$item->doctor->name ?? 'Unknown' => $item->count])
-            ->toArray();
+            ->whereBetween('clinical_consultations.created_at', [$dateFrom, $dateTo])
+            ->join('users', 'clinical_consultations.doctor_id', '=', 'users.id')
+            ->selectRaw('users.name, count(*) as consultation_count')
+            ->groupBy('users.id', 'users.name')
+            ->get();
 
         // Top diagnoses
         $topDiagnoses = ClinicalDiagnosis::whereHas('consultation.encounter', function($q) use ($facilityId) {
                 $q->where('facility_id', $facilityId);
             })
-            ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+            ->whereBetween('clinical_diagnoses.created_at', [$dateFrom, $dateTo])
             ->selectRaw('icd_code_id, count(*) as count')
             ->groupBy('icd_code_id')
             ->orderByDesc('count')
@@ -1490,41 +1490,29 @@ class DoctorController extends Controller
             ->get();
 
         // Daily breakdown
-        $dailyStats = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
+        $dailyBreakdown = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
                 $q->where('facility_id', $facilityId);
             })
-            ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
-            ->selectRaw('DATE(created_at) as date, count(*) as count')
+            ->whereBetween('clinical_consultations.created_at', [$dateFrom, $dateTo])
+            ->selectRaw('DATE(clinical_consultations.created_at) as date, count(*) as count')
             ->groupBy('date')
             ->orderBy('date')
-            ->pluck('count', 'date')
-            ->toArray();
+            ->get();
+
+        // Unique patients seen
+        $uniquePatients = Encounter::where('facility_id', $facilityId)
+            ->whereHas('consultations')
+            ->whereBetween('encounters.created_at', [$dateFrom, $dateTo])
+            ->distinct('patient_id')
+            ->count('patient_id');
+
+        // Average consultations per day
+        $dayCount = max(1, \Carbon\Carbon::parse($startDate)->diffInDays(\Carbon\Carbon::parse($endDate)) + 1);
+        $avgPerDay = round($totalConsultations / $dayCount, 1);
 
         // Convert dates to Carbon for the view
         $startDate = \Carbon\Carbon::parse($startDate);
         $endDate = \Carbon\Carbon::parse($endDate);
-        
-        // Format byDoctor for view
-        $byDoctor = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
-                $q->where('facility_id', $facilityId);
-            })
-            ->whereBetween('created_at', [$startDate->format('Y-m-d') . ' 00:00:00', $endDate->format('Y-m-d') . ' 23:59:59'])
-            ->join('users', 'clinical_consultations.doctor_id', '=', 'users.id')
-            ->selectRaw('users.name, count(*) as consultation_count')
-            ->groupBy('users.id', 'users.name')
-            ->get();
-        
-        // Format daily breakdown
-        $dailyBreakdown = ClinicalConsultation::whereHas('encounter', function($q) use ($facilityId) {
-                $q->where('facility_id', $facilityId);
-            })
-            ->whereBetween('created_at', [$startDate->format('Y-m-d') . ' 00:00:00', $endDate->format('Y-m-d') . ' 23:59:59'])
-            ->selectRaw('DATE(created_at) as date, count(*) as count')
-            ->groupBy('date')
-            ->orderBy('date')
-            ->get();
-        
-        $byOutcome = $outcomeStats;
 
         return view('doctor.reports', compact(
             'startDate',
@@ -1533,7 +1521,9 @@ class DoctorController extends Controller
             'byOutcome',
             'byDoctor',
             'topDiagnoses',
-            'dailyBreakdown'
+            'dailyBreakdown',
+            'uniquePatients',
+            'avgPerDay'
         ));
     }
 
