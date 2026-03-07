@@ -189,6 +189,23 @@
                 padding: 0.25rem 0.5rem !important;
             }
             
+            /* Loading states */
+            .spinner-border-sm {
+                width: 1rem !important;
+                height: 1rem !important;
+                border-width: 0.1em !important;
+            }
+            
+            button:disabled,
+            input[type="submit"]:disabled {
+                pointer-events: none !important;
+            }
+            
+            button:disabled .spinner-border,
+            input[type="submit"]:disabled .spinner-border {
+                animation: spinner-border 0.75s linear infinite !important;
+            }
+            
             /* Modal adjustments */
             .modal-dialog {
                 margin: 0.5rem !important;
@@ -324,6 +341,154 @@
                 });
             }
         });
+
+        // Universal button loading state to prevent multiple submissions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle all form submissions
+            document.addEventListener('submit', function(e) {
+                const submitBtn = e.target.querySelector('button[type="submit"], input[type="submit"]');
+                if (submitBtn && !submitBtn.disabled) {
+                    const originalText = submitBtn.innerHTML;
+                    const originalValue = submitBtn.value;
+                    
+                    // Disable button and show loading state
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.7';
+                    submitBtn.style.cursor = 'not-allowed';
+                    
+                    // Set loading text
+                    if (submitBtn.tagName === 'INPUT') {
+                        submitBtn.value = 'Loading...';
+                    } else {
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
+                    }
+                    
+                    // Store original values for potential restoration
+                    submitBtn.dataset.originalText = originalText;
+                    submitBtn.dataset.originalValue = originalValue;
+                }
+            });
+            
+            // Handle all button clicks (for non-form buttons)
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('button:not([type="submit"]):not([disabled]), a.btn:not([href^="#"]):not([disabled])');
+                
+                if (btn && !btn.disabled && 
+                    (btn.tagName === 'BUTTON' || (btn.tagName === 'A' && btn.classList.contains('btn'))) &&
+                    !btn.classList.contains('no-loading')) {
+                    
+                    // Skip if button is inside a form (form handler will take care of it)
+                    if (btn.closest('form')) return;
+                    
+                    // Skip if button has data-confirm (we'll handle those separately)
+                    if (btn.dataset.confirm) return;
+                    
+                    const originalText = btn.innerHTML;
+                    
+                    // Disable button and show loading state
+                    btn.disabled = true;
+                    btn.style.opacity = '0.7';
+                    btn.style.cursor = 'not-allowed';
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
+                    
+                    // Store original text
+                    btn.dataset.originalText = originalText;
+                    
+                    // Re-enable after 3 seconds as fallback
+                    setTimeout(() => {
+                        if (btn.disabled) {
+                            btn.disabled = false;
+                            btn.style.opacity = '';
+                            btn.style.cursor = '';
+                            btn.innerHTML = btn.dataset.originalText || originalText;
+                        }
+                    }, 3000);
+                }
+            });
+            
+            // Handle confirmation buttons
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('[data-confirm]');
+                
+                if (btn && !btn.disabled) {
+                    e.preventDefault();
+                    
+                    const message = btn.dataset.confirm;
+                    const confirmed = confirm(message);
+                    
+                    if (confirmed) {
+                        // Remove data-confirm and trigger click again
+                        delete btn.dataset.confirm;
+                        btn.click();
+                    }
+                }
+            });
+        });
+
+        // Helper function for AJAX requests with loading states
+        window.ajaxWithLoading = function(button, url, options = {}) {
+            if (button.disabled) return Promise.reject(new Error('Button already disabled'));
+            
+            const originalText = button.innerHTML;
+            
+            // Disable and show loading
+            button.disabled = true;
+            button.style.opacity = '0.7';
+            button.style.cursor = 'not-allowed';
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
+            
+            // Store original text
+            button.dataset.originalText = originalText;
+            
+            // Create fetch options
+            const fetchOptions = {
+                method: options.method || 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    ...options.headers
+                },
+                ...options
+            };
+            
+            // Make the request
+            return fetch(url, fetchOptions)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Restore button on success
+                    button.disabled = false;
+                    button.style.opacity = '';
+                    button.style.cursor = '';
+                    button.innerHTML = originalText;
+                    
+                    if (options.onSuccess) {
+                        options.onSuccess(data);
+                    }
+                    
+                    return data;
+                })
+                .catch(error => {
+                    // Restore button on error
+                    button.disabled = false;
+                    button.style.opacity = '';
+                    button.style.cursor = '';
+                    button.innerHTML = originalText;
+                    
+                    if (options.onError) {
+                        options.onError(error);
+                    } else {
+                        console.error('AJAX request failed:', error);
+                    }
+                    
+                    throw error;
+                });
+        };
     </script>
 </body>
 </html>
