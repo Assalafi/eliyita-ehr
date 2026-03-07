@@ -28,6 +28,11 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Demo Routes (accessible without auth for testing)
+Route::get('/demo/loading-demo', function () {
+    return view('demo.loading-demo');
+})->name('demo.loading');
+
 // Authenticated Routes
 Route::middleware(['auth'])->group(function () {
     
