@@ -146,12 +146,97 @@
             .table {
                 font-size: 0.8125rem !important;
                 margin-bottom: 0 !important;
+                display: block !important;
+                overflow-x: auto !important;
+                white-space: nowrap !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            
+            .table thead {
+                display: block !important;
+            }
+            
+            .table tbody {
+                display: block !important;
+            }
+            
+            .table tr {
+                display: table !important;
+                width: 100% !important;
+                table-layout: fixed !important;
             }
             
             .table th,
             .table td {
                 padding: 0.5rem !important;
                 vertical-align: middle !important;
+                min-width: 80px !important;
+            }
+            
+            /* Card-style table for mobile */
+            @media (max-width: 640px) {
+                .table {
+                    display: block !important;
+                    font-size: 0.875rem !important;
+                }
+                
+                .table thead {
+                    display: none !important;
+                }
+                
+                .table tbody,
+                .table tr,
+                .table td {
+                    display: block !important;
+                    width: 100% !important;
+                }
+                
+                .table tr {
+                    margin-bottom: 1rem !important;
+                    border: 1px solid #dee2e6 !important;
+                    border-radius: 0.5rem !important;
+                    background: white !important;
+                    padding: 0.75rem !important;
+                }
+                
+                .table td {
+                    border: none !important;
+                    padding: 0.5rem 0 !important;
+                    position: relative !important;
+                    padding-left: 40% !important;
+                    white-space: normal !important;
+                }
+                
+                .table td:before {
+                    content: attr(data-label) !important;
+                    position: absolute !important;
+                    left: 0.75rem !important;
+                    width: 35% !important;
+                    padding-right: 0.5rem !important;
+                    font-weight: 600 !important;
+                    color: #495057 !important;
+                    text-align: left !important;
+                    white-space: nowrap !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                }
+                
+                /* Action buttons in table */
+                .table td:last-child {
+                    display: flex !important;
+                    gap: 0.25rem !important;
+                    flex-wrap: wrap !important;
+                    padding-left: 0.75rem !important;
+                }
+                
+                .table td:last-child:before {
+                    display: none !important;
+                }
+                
+                .table .btn-sm {
+                    font-size: 0.75rem !important;
+                    padding: 0.25rem 0.5rem !important;
+                }
             }
             
             /* Button adjustments */
@@ -316,6 +401,42 @@
                     }
                 });
             }
+            
+            // Add data-label attributes to table cells for mobile
+            function addTableDataLabels() {
+                const tables = document.querySelectorAll('.table');
+                tables.forEach(table => {
+                    const headers = table.querySelectorAll('thead th');
+                    const rows = table.querySelectorAll('tbody tr');
+                    
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('td');
+                        cells.forEach((cell, index) => {
+                            if (headers[index]) {
+                                const labelText = headers[index].textContent.trim();
+                                cell.setAttribute('data-label', labelText);
+                            }
+                        });
+                    });
+                });
+            }
+            
+            // Run on page load
+            addTableDataLabels();
+            
+            // Re-run after AJAX content loads
+            const observer = new MutationObserver(function(mutations) {
+                mutations.forEach(function(mutation) {
+                    if (mutation.addedNodes.length) {
+                        addTableDataLabels();
+                    }
+                });
+            });
+            
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
         });
     </script>
 </body>
