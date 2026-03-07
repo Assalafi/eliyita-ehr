@@ -56,30 +56,54 @@
             .boxed-size {
                 width: 100% !important;
                 margin: 0 !important;
+                max-width: none !important;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .container-fluid {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
             }
         }
         
         @media (max-width: 768px) {
+            /* Full width container */
+            .container-fluid {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+            
+            /* Main layout adjustments */
             .main-wrapper {
                 flex-direction: column !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             
             .main-content {
                 width: 100% !important;
                 margin-left: 0 !important;
+                padding: 0 !important;
             }
             
             .main-content-inner {
-                padding: 1rem !important;
+                padding: 0.75rem !important;
             }
             
             /* Sidebar mobile adjustments */
             .sidebar {
                 position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
                 z-index: 1050 !important;
+                width: 280px !important;
                 height: 100vh !important;
+                background: white !important;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.1) !important;
                 transform: translateX(-100%) !important;
                 transition: transform 0.3s ease !important;
+                overflow-y: auto !important;
             }
             
             .sidebar.show {
@@ -88,20 +112,132 @@
             
             /* Header mobile adjustments */
             .header {
-                padding: 0.5rem 1rem !important;
+                padding: 0.75rem !important;
+                margin-bottom: 0.5rem !important;
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 100 !important;
+                background: white !important;
+            }
+            
+            .header-area {
+                padding: 0.5rem 0 !important;
+            }
+            
+            /* Typography adjustments */
+            h1 { font-size: 1.75rem !important; }
+            h2 { font-size: 1.5rem !important; }
+            h3 { font-size: 1.25rem !important; }
+            h4 { font-size: 1.125rem !important; }
+            h5 { font-size: 1rem !important; }
+            h6 { font-size: 0.875rem !important; }
+            
+            /* Card adjustments */
+            .card {
+                margin-bottom: 0.75rem !important;
+                border-radius: 0.5rem !important;
+            }
+            
+            .card-body {
+                padding: 1rem !important;
             }
             
             /* Table responsive */
             .table {
+                font-size: 0.8125rem !important;
+                margin-bottom: 0 !important;
+            }
+            
+            .table th,
+            .table td {
+                padding: 0.5rem !important;
+                vertical-align: middle !important;
+            }
+            
+            /* Button adjustments */
+            .btn {
+                padding: 0.375rem 0.75rem !important;
                 font-size: 0.875rem !important;
             }
             
-            .card {
-                margin-bottom: 1rem !important;
+            .btn-sm {
+                padding: 0.25rem 0.5rem !important;
+                font-size: 0.8125rem !important;
+            }
+            
+            /* Form adjustments */
+            .form-control {
+                font-size: 0.875rem !important;
+                padding: 0.5rem !important;
+            }
+            
+            .form-select {
+                font-size: 0.875rem !important;
+                padding: 0.5rem !important;
+            }
+            
+            /* Badge adjustments */
+            .badge {
+                font-size: 0.6875rem !important;
+                padding: 0.25rem 0.5rem !important;
+            }
+            
+            /* Modal adjustments */
+            .modal-dialog {
+                margin: 0.5rem !important;
+                max-width: calc(100% - 1rem) !important;
+            }
+            
+            /* Pagination */
+            .pagination {
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+            }
+            
+            .page-link {
+                padding: 0.375rem 0.5rem !important;
+                font-size: 0.875rem !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            /* Extra small screens */
+            .container-fluid {
+                padding-left: 0.5rem !important;
+                padding-right: 0.5rem !important;
+            }
+            
+            .main-content-inner {
+                padding: 0.5rem !important;
+            }
+            
+            .card-body {
+                padding: 0.75rem !important;
+            }
+            
+            .table {
+                font-size: 0.75rem !important;
+            }
+            
+            .table th,
+            .table td {
+                padding: 0.375rem 0.25rem !important;
+            }
+            
+            .btn {
+                padding: 0.3125rem 0.625rem !important;
+                font-size: 0.8125rem !important;
+            }
+            
+            .sidebar {
+                width: 250px !important;
             }
         }
     </style>
     @include('partials.preloader')
+    
+    <!-- Mobile sidebar backdrop -->
+    <div class="sidebar-backdrop" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1040;"></div>
     
     <div class="container-fluid">
         <div class="main-wrapper d-flex">
@@ -138,18 +274,45 @@
         document.addEventListener('DOMContentLoaded', function() {
             const burgerMenu = document.getElementById('header-burger-menu');
             const sidebar = document.querySelector('.sidebar');
+            const backdrop = document.querySelector('.sidebar-backdrop');
             
-            if (burgerMenu && sidebar) {
+            function openSidebar() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('show');
+                    backdrop.style.display = 'block';
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+            
+            function closeSidebar() {
+                sidebar.classList.remove('show');
+                backdrop.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+            
+            if (burgerMenu && sidebar && backdrop) {
                 burgerMenu.addEventListener('click', function() {
-                    sidebar.classList.toggle('show');
+                    if (sidebar.classList.contains('show')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
                 });
                 
-                // Close sidebar when clicking outside on mobile
-                document.addEventListener('click', function(e) {
-                    if (window.innerWidth <= 768) {
-                        if (!sidebar.contains(e.target) && !burgerMenu.contains(e.target)) {
-                            sidebar.classList.remove('show');
-                        }
+                // Close sidebar when clicking backdrop
+                backdrop.addEventListener('click', closeSidebar);
+                
+                // Close sidebar when pressing Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+                        closeSidebar();
+                    }
+                });
+                
+                // Close sidebar on window resize if > 768px
+                window.addEventListener('resize', function() {
+                    if (window.innerWidth > 768) {
+                        closeSidebar();
                     }
                 });
             }
