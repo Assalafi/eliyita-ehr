@@ -14,7 +14,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="Login - {{ setting('system_full_name', 'Eliyita Electronic Health Records') }}">
     <meta property="og:description" content="Secure login to {{ setting('system_name', 'Eliyita') }} EHR">
-    <meta property="og:image" content="{{ url('/assets/images/og-image.jpg') }}">
+    <meta property="og:image" content="{{ url('/assets/images/og-image.jpg?v=' . filemtime(public_path('assets/images/og-image.jpg'))) }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{{ setting('system_name', 'Eliyita') }} EHR Login">
@@ -25,7 +25,7 @@
     <meta property="twitter:url" content="{{ url()->current() }}">
     <meta property="twitter:title" content="Login - {{ setting('system_full_name', 'Eliyita Electronic Health Records') }}">
     <meta property="twitter:description" content="Secure login to {{ setting('system_name', 'Eliyita') }} EHR">
-    <meta property="twitter:image" content="{{ url('/assets/images/og-image.jpg') }}">
+    <meta property="twitter:image" content="{{ url('/assets/images/og-image.jpg?v=' . filemtime(public_path('assets/images/og-image.jpg'))) }}">
     <meta property="twitter:image:alt" content="{{ setting('system_name', 'Eliyita') }} EHR Login">
     
     <!-- Additional Meta Tags -->

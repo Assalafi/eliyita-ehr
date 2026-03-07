@@ -19,7 +19,7 @@
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:title" content="@yield('og_title', setting('system_full_name', 'Eliyita Electronic Health Records'))">
 <meta property="og:description" content="@yield('og_description', setting('meta_description', 'Comprehensive Electronic Health Record system.'))">
-<meta property="og:image" content="@yield('og_image', url('/assets/images/og-image.jpg'))">
+<meta property="og:image" content="@yield('og_image', url('/assets/images/og-image.jpg?v=' . filemtime(public_path('assets/images/og-image.jpg'))))">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ setting('system_full_name', 'Eliyita Electronic Health Records') }}">
@@ -31,7 +31,7 @@
 <meta property="twitter:url" content="{{ url()->current() }}">
 <meta property="twitter:title" content="@yield('twitter_title', setting('system_full_name', 'Eliyita Electronic Health Records'))">
 <meta property="twitter:description" content="@yield('twitter_description', setting('meta_description', 'Comprehensive Electronic Health Record system.'))">
-<meta property="twitter:image" content="@yield('twitter_image', url('/assets/images/og-image.jpg'))">
+<meta property="twitter:image" content="@yield('twitter_image', url('/assets/images/og-image.jpg?v=' . filemtime(public_path('assets/images/og-image.jpg'))))">
 <meta property="twitter:image:alt" content="{{ setting('system_full_name', 'Eliyita Electronic Health Records') }}">
 
 <!-- Additional SEO Meta Tags -->
