@@ -61,7 +61,7 @@ class NurseController extends Controller
         })->count();
           
         // Recent triage activity (last 10)
-        $recentTriage = VitalSign::with(['encounter.patient.beneficiary', 'takenBy'])
+        $recentTriage = VitalSign::with(['encounter.patient', 'takenBy'])
             ->whereHas('encounter', function($q) use ($facilityId) {
                 $q->where('facility_id', $facilityId);
             })
@@ -96,7 +96,7 @@ class NurseController extends Controller
     public function triageIndex()
     {
         $user = Auth::user();
-        $encounters = Encounter::with(['patient.beneficiary', 'program', 'vitalSigns'])
+        $encounters = Encounter::with(['patient', 'program', 'vitalSigns'])
             ->where('facility_id', $user->facility_id)
             ->where('status', Encounter::STATUS_REGISTERED)
             ->whereDoesntHave('vitalSigns')
@@ -111,7 +111,7 @@ class NurseController extends Controller
      */
     public function triageCreate(Encounter $encounter)
     {
-        $encounter->load(['patient.beneficiary', 'program']);
+        $encounter->load(['patient', 'program']);
         return view('nurse.triage.create', compact('encounter'));
     }
 
@@ -176,7 +176,7 @@ class NurseController extends Controller
      */
     public function triageShow(Encounter $encounter)
     {
-        $encounter->load(['patient.beneficiary', 'vitalSigns.takenBy', 'program']);
+        $encounter->load(['patient', 'vitalSigns.takenBy', 'program']);
         return view('nurse.triage.show', compact('encounter'));
     }
 
@@ -289,7 +289,7 @@ class NurseController extends Controller
         $startDate = $request->get('start_date', today()->startOfMonth()->format('Y-m-d'));
         $endDate = $request->get('end_date', today()->format('Y-m-d'));
         
-        $query = VitalSign::with(['encounter.patient.beneficiary', 'takenBy'])
+        $query = VitalSign::with(['encounter.patient', 'takenBy'])
             ->whereHas('encounter', function($q) use ($user) {
                 $q->where('facility_id', $user->facility_id);
             })
