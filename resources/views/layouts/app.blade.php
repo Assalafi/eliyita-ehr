@@ -50,6 +50,57 @@
     @stack('styles')
 </head>
 <body class="boxed-size">
+    <style>
+        /* Mobile responsive fixes */
+        @media (max-width: 1440px) {
+            .boxed-size {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-wrapper {
+                flex-direction: column !important;
+            }
+            
+            .main-content {
+                width: 100% !important;
+                margin-left: 0 !important;
+            }
+            
+            .main-content-inner {
+                padding: 1rem !important;
+            }
+            
+            /* Sidebar mobile adjustments */
+            .sidebar {
+                position: fixed !important;
+                z-index: 1050 !important;
+                height: 100vh !important;
+                transform: translateX(-100%) !important;
+                transition: transform 0.3s ease !important;
+            }
+            
+            .sidebar.show {
+                transform: translateX(0) !important;
+            }
+            
+            /* Header mobile adjustments */
+            .header {
+                padding: 0.5rem 1rem !important;
+            }
+            
+            /* Table responsive */
+            .table {
+                font-size: 0.875rem !important;
+            }
+            
+            .card {
+                margin-bottom: 1rem !important;
+            }
+        }
+    </style>
     @include('partials.preloader')
     
     <div class="container-fluid">
@@ -82,5 +133,27 @@
 
     @include('partials.scripts')
     @stack('scripts')
+    <script>
+        // Mobile sidebar toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const burgerMenu = document.getElementById('header-burger-menu');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (burgerMenu && sidebar) {
+                burgerMenu.addEventListener('click', function() {
+                    sidebar.classList.toggle('show');
+                });
+                
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', function(e) {
+                    if (window.innerWidth <= 768) {
+                        if (!sidebar.contains(e.target) && !burgerMenu.contains(e.target)) {
+                            sidebar.classList.remove('show');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>
